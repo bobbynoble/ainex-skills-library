@@ -1,0 +1,12 @@
+{
+  "subscription_id": "1692bbc1-b58d-437a-80a6-14519bab81a5",
+  "tenant_id": "7a5dc099-b7ee-46b9-989b-c7ec53d9953b",
+  "location": "uksouth",
+  "resource_group": "rg-ainex-agentops",
+  "base_name": "ainex-agentops",
+  "app_insights_name": "FHIR",
+  "app_insights_resource_group": "rg-fhir-sandbox-rn",
+  "app_insights_app_id": "",
+  "dataverse_url": "",
+  "mode": "sample"
+}
