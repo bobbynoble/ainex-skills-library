@@ -1,0 +1,84 @@
+{
+  "name": "list_patient_documents",
+  "description": "List approved DocumentReference metadata for the validated patient and date range. The tool does not return document binary content.",
+  "owner": "EPR Integration Service Owner",
+  "backend": "Selected approved EPR backend",
+  "resources": [
+    "DocumentReference"
+  ],
+  "interactions": [
+    "search"
+  ],
+  "access": "read",
+  "human_approval_required": false,
+  "patient_context_required": true,
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "backend",
+      "patient_id",
+      "date_from",
+      "date_to",
+      "correlation_id"
+    ],
+    "properties": {
+      "backend": {
+        "type": "string",
+        "enum": [
+          "oracle-health",
+          "epic"
+        ]
+      },
+      "patient_id": {
+        "type": "string"
+      },
+      "date_from": {
+        "type": "string",
+        "format": "date"
+      },
+      "date_to": {
+        "type": "string",
+        "format": "date"
+      },
+      "document_type": {
+        "type": "string"
+      },
+      "correlation_id": {
+        "type": "string"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array"
+      },
+      "warnings": {
+        "type": "array"
+      },
+      "correlation_id": {
+        "type": "string"
+      }
+    }
+  },
+  "field_allowlist": {
+    "DocumentReference": [
+      "id",
+      "status",
+      "type",
+      "date",
+      "description"
+    ]
+  },
+  "search_parameter_allowlist": {
+    "DocumentReference": [
+      "patient",
+      "date",
+      "type"
+    ]
+  },
+  "max_results": 25,
+  "audit_event": "healthcare_mcp_tool_invocation",
+  "status": "Draft for review"
+}

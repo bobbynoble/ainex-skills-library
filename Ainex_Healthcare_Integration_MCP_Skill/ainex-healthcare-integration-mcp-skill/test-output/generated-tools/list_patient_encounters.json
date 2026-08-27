@@ -1,0 +1,81 @@
+{
+  "name": "list_patient_encounters",
+  "description": "List a bounded set of encounters for the validated patient and date range. Returns minimised encounter summaries only.",
+  "owner": "EPR Integration Service Owner",
+  "backend": "Selected approved EPR backend",
+  "resources": [
+    "Encounter"
+  ],
+  "interactions": [
+    "search"
+  ],
+  "access": "read",
+  "human_approval_required": false,
+  "patient_context_required": true,
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "backend",
+      "patient_id",
+      "date_from",
+      "date_to",
+      "correlation_id"
+    ],
+    "properties": {
+      "backend": {
+        "type": "string",
+        "enum": [
+          "oracle-health",
+          "epic"
+        ]
+      },
+      "patient_id": {
+        "type": "string"
+      },
+      "date_from": {
+        "type": "string",
+        "format": "date"
+      },
+      "date_to": {
+        "type": "string",
+        "format": "date"
+      },
+      "correlation_id": {
+        "type": "string"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array"
+      },
+      "warnings": {
+        "type": "array"
+      },
+      "correlation_id": {
+        "type": "string"
+      }
+    }
+  },
+  "field_allowlist": {
+    "Encounter": [
+      "id",
+      "status",
+      "class",
+      "period",
+      "type"
+    ]
+  },
+  "search_parameter_allowlist": {
+    "Encounter": [
+      "patient",
+      "date",
+      "status"
+    ]
+  },
+  "max_results": 25,
+  "audit_event": "healthcare_mcp_tool_invocation",
+  "status": "Draft for review"
+}

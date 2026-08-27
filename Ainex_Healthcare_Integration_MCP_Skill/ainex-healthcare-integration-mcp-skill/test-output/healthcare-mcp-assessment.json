@@ -1,0 +1,547 @@
+{
+  "solution": "Ainex Healthcare Integration MCP Server",
+  "status": "Draft for accountable review",
+  "mcp_client": "Microsoft Copilot Studio",
+  "transport": "Streamable HTTP",
+  "access_mode": "read-only",
+  "backends": [
+    "Oracle Health Millennium FHIR R4",
+    "Epic FHIR R4"
+  ],
+  "tools": [
+    {
+      "name": "get_patient_demographics",
+      "description": "Retrieve a minimised patient demographic record for an authorised user after patient context has been validated. Do not use for patient matching without the approved identifier workflow.",
+      "owner": "EPR Integration Service Owner",
+      "backend": "Selected approved EPR backend",
+      "resources": [
+        "Patient"
+      ],
+      "interactions": [
+        "read",
+        "search"
+      ],
+      "access": "read",
+      "human_approval_required": false,
+      "patient_context_required": true,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "backend",
+          "patient_identifier",
+          "correlation_id"
+        ],
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "oracle-health",
+              "epic"
+            ]
+          },
+          "patient_identifier": {
+            "type": "string",
+            "minLength": 1
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "birth_date": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "correlation_id": {
+            "type": "string"
+          }
+        }
+      },
+      "field_allowlist": {
+        "Patient": [
+          "id",
+          "identifier",
+          "name",
+          "birthDate"
+        ]
+      },
+      "search_parameter_allowlist": {
+        "Patient": [
+          "identifier"
+        ]
+      },
+      "max_results": 1,
+      "audit_event": "healthcare_mcp_tool_invocation",
+      "status": "Draft for review"
+    },
+    {
+      "name": "list_patient_encounters",
+      "description": "List a bounded set of encounters for the validated patient and date range. Returns minimised encounter summaries only.",
+      "owner": "EPR Integration Service Owner",
+      "backend": "Selected approved EPR backend",
+      "resources": [
+        "Encounter"
+      ],
+      "interactions": [
+        "search"
+      ],
+      "access": "read",
+      "human_approval_required": false,
+      "patient_context_required": true,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "backend",
+          "patient_id",
+          "date_from",
+          "date_to",
+          "correlation_id"
+        ],
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "oracle-health",
+              "epic"
+            ]
+          },
+          "patient_id": {
+            "type": "string"
+          },
+          "date_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "date_to": {
+            "type": "string",
+            "format": "date"
+          },
+          "correlation_id": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "correlation_id": {
+            "type": "string"
+          }
+        }
+      },
+      "field_allowlist": {
+        "Encounter": [
+          "id",
+          "status",
+          "class",
+          "period",
+          "type"
+        ]
+      },
+      "search_parameter_allowlist": {
+        "Encounter": [
+          "patient",
+          "date",
+          "status"
+        ]
+      },
+      "max_results": 25,
+      "audit_event": "healthcare_mcp_tool_invocation",
+      "status": "Draft for review"
+    },
+    {
+      "name": "search_patient_conditions",
+      "description": "Return a bounded, minimised list of recorded conditions for the validated patient. The tool does not diagnose, rank or infer conditions.",
+      "owner": "EPR Integration Service Owner",
+      "backend": "Selected approved EPR backend",
+      "resources": [
+        "Condition"
+      ],
+      "interactions": [
+        "search"
+      ],
+      "access": "read",
+      "human_approval_required": false,
+      "patient_context_required": true,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "backend",
+          "patient_id",
+          "correlation_id"
+        ],
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "oracle-health",
+              "epic"
+            ]
+          },
+          "patient_id": {
+            "type": "string"
+          },
+          "clinical_status": {
+            "type": "string"
+          },
+          "correlation_id": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "correlation_id": {
+            "type": "string"
+          }
+        }
+      },
+      "field_allowlist": {
+        "Condition": [
+          "id",
+          "clinicalStatus",
+          "verificationStatus",
+          "category",
+          "code",
+          "onset"
+        ]
+      },
+      "search_parameter_allowlist": {
+        "Condition": [
+          "patient",
+          "clinical-status",
+          "category"
+        ]
+      },
+      "max_results": 50,
+      "audit_event": "healthcare_mcp_tool_invocation",
+      "status": "Draft for review"
+    },
+    {
+      "name": "list_patient_documents",
+      "description": "List approved DocumentReference metadata for the validated patient and date range. The tool does not return document binary content.",
+      "owner": "EPR Integration Service Owner",
+      "backend": "Selected approved EPR backend",
+      "resources": [
+        "DocumentReference"
+      ],
+      "interactions": [
+        "search"
+      ],
+      "access": "read",
+      "human_approval_required": false,
+      "patient_context_required": true,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "backend",
+          "patient_id",
+          "date_from",
+          "date_to",
+          "correlation_id"
+        ],
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "oracle-health",
+              "epic"
+            ]
+          },
+          "patient_id": {
+            "type": "string"
+          },
+          "date_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "date_to": {
+            "type": "string",
+            "format": "date"
+          },
+          "document_type": {
+            "type": "string"
+          },
+          "correlation_id": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "correlation_id": {
+            "type": "string"
+          }
+        }
+      },
+      "field_allowlist": {
+        "DocumentReference": [
+          "id",
+          "status",
+          "type",
+          "date",
+          "description"
+        ]
+      },
+      "search_parameter_allowlist": {
+        "DocumentReference": [
+          "patient",
+          "date",
+          "type"
+        ]
+      },
+      "max_results": 25,
+      "audit_event": "healthcare_mcp_tool_invocation",
+      "status": "Draft for review"
+    },
+    {
+      "name": "get_diagnostic_report",
+      "description": "Retrieve an approved diagnostic report summary by resource ID for the validated patient context. The tool does not interpret or diagnose from the report.",
+      "owner": "EPR Integration Service Owner",
+      "backend": "Selected approved EPR backend",
+      "resources": [
+        "DiagnosticReport"
+      ],
+      "interactions": [
+        "read"
+      ],
+      "access": "read",
+      "human_approval_required": false,
+      "patient_context_required": true,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "backend",
+          "patient_id",
+          "report_id",
+          "correlation_id"
+        ],
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "oracle-health",
+              "epic"
+            ]
+          },
+          "patient_id": {
+            "type": "string"
+          },
+          "report_id": {
+            "type": "string"
+          },
+          "correlation_id": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "report_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "conclusion": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "correlation_id": {
+            "type": "string"
+          }
+        }
+      },
+      "field_allowlist": {
+        "DiagnosticReport": [
+          "id",
+          "status",
+          "code",
+          "effective",
+          "issued",
+          "conclusion"
+        ]
+      },
+      "search_parameter_allowlist": {
+        "DiagnosticReport": [
+          "patient",
+          "date",
+          "code"
+        ]
+      },
+      "max_results": 1,
+      "audit_event": "healthcare_mcp_tool_invocation",
+      "status": "Draft for review"
+    },
+    {
+      "name": "check_epr_connection",
+      "description": "Check the configured backend connection and token health without retrieving patient data.",
+      "owner": "EPR Integration Service Owner",
+      "backend": "Selected approved EPR backend",
+      "resources": [],
+      "interactions": [
+        "metadata"
+      ],
+      "access": "read",
+      "human_approval_required": false,
+      "patient_context_required": false,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "backend",
+          "correlation_id"
+        ],
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "oracle-health",
+              "epic"
+            ]
+          },
+          "correlation_id": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "fhir_version": {
+            "type": "string"
+          },
+          "correlation_id": {
+            "type": "string"
+          }
+        }
+      },
+      "field_allowlist": {},
+      "search_parameter_allowlist": {},
+      "max_results": 1,
+      "audit_event": "healthcare_mcp_tool_invocation",
+      "status": "Draft for review"
+    }
+  ],
+  "resources": [],
+  "risks_and_gaps": [
+    "MCP server URL is not recorded."
+  ],
+  "evidence_register": [
+    {
+      "domain": "Scope",
+      "item": "Approved intended use and prohibited use",
+      "owner": "Unassigned",
+      "evidence_required": "Signed scope, users, patient population, excluded uses and success measures",
+      "status": "Gap"
+    },
+    {
+      "domain": "MCP protocol",
+      "item": "Server compatibility and transport",
+      "owner": "EPR Integration Service Owner",
+      "evidence_required": "Server URL, Streamable HTTP behaviour, initialise, tools/list and tools/call evidence",
+      "status": "Gap"
+    },
+    {
+      "domain": "Tool governance",
+      "item": "Approved tool catalogue",
+      "owner": "EPR Integration Service Owner",
+      "evidence_required": "Names, descriptions, schemas, owners, risk, allowed agents and enabled/disabled decision",
+      "status": "Gap"
+    },
+    {
+      "domain": "FHIR conformance",
+      "item": "Backend CapabilityStatement review",
+      "owner": "EPR Integration Service Owner",
+      "evidence_required": "Version, resources, interactions, search parameters, profiles and limits per backend",
+      "status": "Gap"
+    },
+    {
+      "domain": "Identity",
+      "item": "Client and backend authentication",
+      "owner": "Cyber Security Lead",
+      "evidence_required": "Authentication flows, registrations, audiences, scopes, secret/certificate handling and rotation",
+      "status": "Gap"
+    },
+    {
+      "domain": "Patient context",
+      "item": "Patient and encounter validation",
+      "owner": "Clinical-safety applicability review required",
+      "evidence_required": "Context source, matching, wrong-patient controls, escalation and audit",
+      "status": "Gap"
+    },
+    {
+      "domain": "Data governance",
+      "item": "Minimisation, cache and retention",
+      "owner": "DPO / IG Lead",
+      "evidence_required": "Allowed fields, purposes, telemetry, regions, cache, retention and deletion",
+      "status": "Gap"
+    },
+    {
+      "domain": "Safety",
+      "item": "Clinical-safety applicability and human oversight",
+      "owner": "Clinical-safety applicability review required",
+      "evidence_required": "Dated applicability decision, approval controls and safety artefacts where required",
+      "status": "Gap"
+    },
+    {
+      "domain": "Testing",
+      "item": "Protocol, security, FHIR and orchestration tests",
+      "owner": "EPR Integration Service Owner",
+      "evidence_required": "Test evidence, acceptance thresholds and regression ownership",
+      "status": "Gap"
+    },
+    {
+      "domain": "Operations",
+      "item": "Monitoring, incident, release and rollback",
+      "owner": "EPR Integration Service Owner",
+      "evidence_required": "KPIs, alerts, support, supplier changes, versioning and rollback evidence",
+      "status": "Gap"
+    }
+  ],
+  "production_readiness": "Not assessed",
+  "disclaimer": "Architecture and implementation preparation only; not live EPR access, MCP registration, clinical-safety sign-off or production authorisation."
+}

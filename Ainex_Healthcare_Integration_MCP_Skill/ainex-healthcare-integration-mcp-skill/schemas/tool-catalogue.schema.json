@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Governed Healthcare MCP Tool Catalogue",
+  "type": "object",
+  "required": ["solution", "status", "tools", "risks_and_gaps", "evidence_register"],
+  "properties": {
+    "solution": {"type": "string"},
+    "status": {"type": "string"},
+    "tools": {"type": "array"},
+    "risks_and_gaps": {"type": "array"},
+    "evidence_register": {"type": "array"}
+  }
+}

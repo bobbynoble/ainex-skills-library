@@ -1,0 +1,75 @@
+{
+  "name": "search_patient_conditions",
+  "description": "Return a bounded, minimised list of recorded conditions for the validated patient. The tool does not diagnose, rank or infer conditions.",
+  "owner": "EPR Integration Service Owner",
+  "backend": "Selected approved EPR backend",
+  "resources": [
+    "Condition"
+  ],
+  "interactions": [
+    "search"
+  ],
+  "access": "read",
+  "human_approval_required": false,
+  "patient_context_required": true,
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "backend",
+      "patient_id",
+      "correlation_id"
+    ],
+    "properties": {
+      "backend": {
+        "type": "string",
+        "enum": [
+          "oracle-health",
+          "epic"
+        ]
+      },
+      "patient_id": {
+        "type": "string"
+      },
+      "clinical_status": {
+        "type": "string"
+      },
+      "correlation_id": {
+        "type": "string"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array"
+      },
+      "warnings": {
+        "type": "array"
+      },
+      "correlation_id": {
+        "type": "string"
+      }
+    }
+  },
+  "field_allowlist": {
+    "Condition": [
+      "id",
+      "clinicalStatus",
+      "verificationStatus",
+      "category",
+      "code",
+      "onset"
+    ]
+  },
+  "search_parameter_allowlist": {
+    "Condition": [
+      "patient",
+      "clinical-status",
+      "category"
+    ]
+  },
+  "max_results": 50,
+  "audit_event": "healthcare_mcp_tool_invocation",
+  "status": "Draft for review"
+}

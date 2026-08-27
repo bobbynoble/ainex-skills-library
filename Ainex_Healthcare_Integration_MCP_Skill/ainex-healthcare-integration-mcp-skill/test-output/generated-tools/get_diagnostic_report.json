@@ -1,0 +1,85 @@
+{
+  "name": "get_diagnostic_report",
+  "description": "Retrieve an approved diagnostic report summary by resource ID for the validated patient context. The tool does not interpret or diagnose from the report.",
+  "owner": "EPR Integration Service Owner",
+  "backend": "Selected approved EPR backend",
+  "resources": [
+    "DiagnosticReport"
+  ],
+  "interactions": [
+    "read"
+  ],
+  "access": "read",
+  "human_approval_required": false,
+  "patient_context_required": true,
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "backend",
+      "patient_id",
+      "report_id",
+      "correlation_id"
+    ],
+    "properties": {
+      "backend": {
+        "type": "string",
+        "enum": [
+          "oracle-health",
+          "epic"
+        ]
+      },
+      "patient_id": {
+        "type": "string"
+      },
+      "report_id": {
+        "type": "string"
+      },
+      "correlation_id": {
+        "type": "string"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "report_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string"
+      },
+      "conclusion": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "correlation_id": {
+        "type": "string"
+      }
+    }
+  },
+  "field_allowlist": {
+    "DiagnosticReport": [
+      "id",
+      "status",
+      "code",
+      "effective",
+      "issued",
+      "conclusion"
+    ]
+  },
+  "search_parameter_allowlist": {
+    "DiagnosticReport": [
+      "patient",
+      "date",
+      "code"
+    ]
+  },
+  "max_results": 1,
+  "audit_event": "healthcare_mcp_tool_invocation",
+  "status": "Draft for review"
+}

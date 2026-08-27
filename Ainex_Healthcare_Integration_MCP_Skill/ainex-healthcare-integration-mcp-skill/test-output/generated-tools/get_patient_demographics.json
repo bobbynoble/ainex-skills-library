@@ -1,0 +1,77 @@
+{
+  "name": "get_patient_demographics",
+  "description": "Retrieve a minimised patient demographic record for an authorised user after patient context has been validated. Do not use for patient matching without the approved identifier workflow.",
+  "owner": "EPR Integration Service Owner",
+  "backend": "Selected approved EPR backend",
+  "resources": [
+    "Patient"
+  ],
+  "interactions": [
+    "read",
+    "search"
+  ],
+  "access": "read",
+  "human_approval_required": false,
+  "patient_context_required": true,
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "backend",
+      "patient_identifier",
+      "correlation_id"
+    ],
+    "properties": {
+      "backend": {
+        "type": "string",
+        "enum": [
+          "oracle-health",
+          "epic"
+        ]
+      },
+      "patient_identifier": {
+        "type": "string",
+        "minLength": 1
+      },
+      "correlation_id": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "patient_id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "birth_date": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "correlation_id": {
+        "type": "string"
+      }
+    }
+  },
+  "field_allowlist": {
+    "Patient": [
+      "id",
+      "identifier",
+      "name",
+      "birthDate"
+    ]
+  },
+  "search_parameter_allowlist": {
+    "Patient": [
+      "identifier"
+    ]
+  },
+  "max_results": 1,
+  "audit_event": "healthcare_mcp_tool_invocation",
+  "status": "Draft for review"
+}

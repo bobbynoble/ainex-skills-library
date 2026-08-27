@@ -1,0 +1,54 @@
+{
+  "name": "check_epr_connection",
+  "description": "Check the configured backend connection and token health without retrieving patient data.",
+  "owner": "EPR Integration Service Owner",
+  "backend": "Selected approved EPR backend",
+  "resources": [],
+  "interactions": [
+    "metadata"
+  ],
+  "access": "read",
+  "human_approval_required": false,
+  "patient_context_required": false,
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "backend",
+      "correlation_id"
+    ],
+    "properties": {
+      "backend": {
+        "type": "string",
+        "enum": [
+          "oracle-health",
+          "epic"
+        ]
+      },
+      "correlation_id": {
+        "type": "string"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "configured": {
+        "type": "boolean"
+      },
+      "available": {
+        "type": "boolean"
+      },
+      "fhir_version": {
+        "type": "string"
+      },
+      "correlation_id": {
+        "type": "string"
+      }
+    }
+  },
+  "field_allowlist": {},
+  "search_parameter_allowlist": {},
+  "max_results": 1,
+  "audit_event": "healthcare_mcp_tool_invocation",
+  "status": "Draft for review"
+}
